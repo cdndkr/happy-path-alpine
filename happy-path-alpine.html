@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a" id="theme-color-meta">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Happy Path">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Happy Path Alpine — Pocket Guide</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M22 92 L58 34 L76 62 L88 46 L108 92 Z' fill='%2338bdf8'/%3E%3Cpath d='M58 34 L69 52 L58 49 L48 56 Z' fill='%23ffffff'/%3E%3Cpath d='M30 98 C50 88, 78 88, 98 98' stroke='%23f8fafc' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M22 92 L58 34 L76 62 L88 46 L108 92 Z' fill='%2338bdf8'/%3E%3Cpath d='M58 34 L69 52 L58 49 L48 56 Z' fill='%23ffffff'/%3E%3Cpath d='M30 98 C50 88, 78 88, 98 98' stroke='%23f8fafc' stroke-width='6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --purple: #c084fc;
+    --done-bg: rgba(52, 211, 153, 0.12);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --green: #059669;
+    --amber: #d97706;
+    --rose: #e11d48;
+    --purple: #7c3aed;
+    --done-bg: rgba(5, 150, 105, 0.08);
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 48px;
+  }
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-track {
+    height: 3px;
+    width: 100%;
+    background: var(--surface-2);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.25s ease;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 6px;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-pills {
+    display: flex;
+    gap: 6px;
+    padding: 4px 14px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-pills::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    flex: 0 0 auto;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .nav-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  section {
+    margin-bottom: 24px;
+    scroll-margin-top: 96px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sub-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 480px) {
+    .skills-grid { grid-template-columns: 1fr; }
+  }
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .skill-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .skill-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .skill-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .fund-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fund-card {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+  }
+  .fund-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .fund-badge {
+    flex: 0 0 auto;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    color: #0f172a;
+    background: var(--accent);
+  }
+  .fund-badge.f1 { background: #38bdf8; }
+  .fund-badge.f2 { background: #34d399; }
+  .fund-badge.f3 { background: #fbbf24; }
+  .fund-badge.f4 { background: #c084fc; }
+  .fund-badge.f5 { background: #fb7185; }
+  .fund-text {
+    font-size: 13px;
+    line-height: 1.38;
+  }
+  .note-box {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .zone-jumps {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .zone-jumps::-webkit-scrollbar { display: none; }
+  .zone-pill {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--border);
+  }
+  .zone-group {
+    margin-bottom: 18px;
+    scroll-margin-top: 96px;
+  }
+  .zone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .zone-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .zone-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .step-card.done {
+    background: var(--done-bg);
+    border-color: var(--green);
+  }
+  .step-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+  }
+  .check-btn {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    background: transparent;
+    color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 1px;
+    cursor: pointer;
+  }
+  .step-card.done .check-btn {
+    background: var(--green);
+    border-color: var(--green);
+    color: #0f172a;
+  }
+  .step-info { flex: 1; min-width: 0; }
+  .step-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .step-num {
+    color: var(--muted);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .step-obj {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .mini-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .mini-tag.fund { color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .chev {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+    transition: transform 0.2s;
+  }
+  .step-card.open .chev { transform: rotate(180deg); }
+  .step-details {
+    display: none;
+    padding: 0 12px 12px 46px;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+  }
+  .step-card.open .step-details { display: block; }
+  .detail-block { margin-top: 9px; }
+  .detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .detail-list {
+    margin: 2px 0 0;
+    padding-left: 16px;
+  }
+  .detail-list li { margin-bottom: 4px; }
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .shortcut-tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .shortcut-tip strong { color: var(--text); }
+</style>
+</head>
+<body>
+<header class="top-bar">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="header-row">
+    <div class="brand"><span class="brand-dot"></span>Happy Path Alpine</div>
+    <div class="header-actions">
+      <button class="icon-btn" id="progressLabel" type="button">0/42</button>
+      <button class="icon-btn" id="resetBtn" type="button">Reset</button>
+      <button class="icon-btn" id="themeBtn" type="button">☀ Light</button>
+    </div>
+  </div>
+  <nav class="nav-pills">
+    <a class="nav-pill active" href="#skills">3 Skills</a>
+    <a class="nav-pill" href="#fundamentals">5 Fundamentals</a>
+    <a class="nav-pill" href="#happypath">Happy Path</a>
+  </nav>
+</header>
+
+<main>
+  <section id="skills">
+    <div class="section-head">
+      <h2>3 Basic Skills</h2>
+      <span class="sub-meta">Tap to filter</span>
+    </div>
+    <div class="skills-grid">
+      <button class="skill-card" data-filter-type="skill" data-filter="Edging" type="button">
+        <div class="skill-title">📐 Edging</div>
+        <div class="skill-desc">Tipping skis to engage &amp; release edges via feet, knees, hips.</div>
+      </button>
+      <button class="skill-card" data-filter-type="skill" data-filter="Rotary" type="button">
+        <div class="skill-title">🔄 Rotary</div>
+        <div class="skill-desc">Turning legs under a stable upper body to steer skis.</div>
+      </button>
+      <button class="skill-card" data-filter-type="skill" data-filter="Pressure" type="button">
+        <div class="skill-title">⚖️ Pressure</div>
+        <div class="skill-desc">Managing balance, shin-cuff contact &amp; ski-to-snow forces.</div>
+      </button>
+    </div>
+  </section>
+
+  <section id="fundamentals">
+    <div class="section-head">
+      <h2>5 Fundamentals</h2>
+      <span class="sub-meta">Tap to filter</span>
+    </div>
+    <div class="fund-list">
+      <button class="fund-card" data-filter-type="fund" data-filter="F1" type="button">
+        <span class="fund-badge f1">F1</span>
+        <span class="fund-text">Control relationship of Center of Mass (CoM) to base of support to direct pressure along ski length.</span>
+      </button>
+      <button class="fund-card" data-filter-type="fund" data-filter="F2" type="button">
+        <span class="fund-badge f2">F2</span>
+        <span class="fund-text">Direct pressure from ski to ski — outside ski is dominant.</span>
+      </button>
+      <button class="fund-card" data-filter-type="fund" data-filter="F3" type="button">
+        <span class="fund-badge f3">F3</span>
+        <span class="fund-text">Achieve edge angles via inclination and angulation (hip AND lower leg).</span>
+      </button>
+      <button class="fund-card" data-filter-type="fund" data-filter="F4" type="button">
+        <span class="fund-badge f4">F4</span>
+        <span class="fund-text">Control ski rotation with leg rotation separate from upper body (femur in pelvis).</span>
+      </button>
+      <button class="fund-card" data-filter-type="fund" data-filter="F5" type="button">
+        <span class="fund-badge f5">F5</span>
+        <span class="fund-text">Regulate magnitude of pressure created through ski/snow interaction.</span>
+      </button>
+    </div>
+    <div class="note-box">Numbering is for convenience, not priority—though F1 makes the others possible.</div>
+  </section>
+
+  <section id="happypath">
+    <div class="section-head">
+      <h2>Happy Path Sequence</h2>
+      <span class="sub-meta" id="visibleCount">42 steps</span>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <button class="chip active" data-filter-type="all" data-filter="all" type="button">All</button>
+      <button class="chip" data-filter-type="fund" data-filter="F1" type="button">F1</button>
+      <button class="chip" data-filter-type="fund" data-filter="F2" type="button">F2</button>
+      <button class="chip" data-filter-type="fund" data-filter="F3" type="button">F3</button>
+      <button class="chip" data-filter-type="fund" data-filter="F4" type="button">F4</button>
+      <button class="chip" data-filter-type="fund" data-filter="F5" type="button">F5</button>
+      <button class="chip" data-filter-type="skill" data-filter="Edging" type="button">Edging</button>
+      <button class="chip" data-filter-type="skill" data-filter="Rotary" type="button">Rotary</button>
+      <button class="chip" data-filter-type="skill" data-filter="Pressure" type="button">Pressure</button>
+    </div>
+    <div class="zone-jumps" id="zoneJumps"></div>
+    <div id="sequenceContainer"></div>
+  </section>
+
+  <section class="shortcut-tip">
+    <strong>Add to Home Screen (Pixel / Chrome):</strong> Open this HTML file in Chrome, tap <strong>⋮ Menu → Add to Home screen</strong>. On iPhone/Safari, tap <strong>Share → Add to Home Screen</strong>. Progress saves locally on your device.
+  </section>
+</main>
+
+<script>
+const ZONES = [{"id": "zone-1", "name": "Flatland", "note": "", "steps": [{"id": "step-1", "num": 1, "title": "Introductions", "objective": "Getting started basics", "focus": "Not Applicable", "cues": "Some essentials: Student and parent intros, class #, pick-up times, lift tickets, Bathroom essentials taken care of…CEPP (clothes, equipment, pass, potty)", "drills": [], "funds": [], "skills": []}, {"id": "step-2", "num": 2, "title": "Equipment Familiarization - Boots", "objective": "Familiarity with equipment", "focus": "1) steering, 2) edging 3) Fund #1 for aft pressure 4) lateral pressure 5) blending", "cues": "Are boots on correctly, do they fit in binding length, are they snug or loose?", "drills": ["Boots only, 1) pivot on snow 2) tip boots (side step) 3) flex for cuff pressure 4) lift foot to foot for lateral Pressure 5) Play with these while sliding down a slope — Goal: Familiarity - Boot activity mimics Fundamentals to be tried later — Boot only drills start to get the focus attention in our feet, without a long awkward ski attached."], "funds": ["F1"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-3", "num": 3, "title": "Introduce skis , establish feel of skis on snow", "objective": "Familiarity with equipment on snow", "focus": "Balance - combination of skills\nFlex and extend ankles, knees, hips, spine.  (shins maintain contact with boot cuffs)", "cues": "Explain the ski, brakes, binding, poles.  Are they tuned…are they waxed? Some rub on wax is handy to have. Practice putting skis on and off", "drills": ["1 Make a contest for putting skis on and off…switching skis…2 simon says… 3 race the stopwatch for how many in 30 seconds… — step in place, hop in place, flex low to extend tall"], "funds": ["F1"], "skills": ["Pressure"]}, {"id": "step-4", "num": 4, "title": "How to get up", "objective": "Tooo, get back up.    Introduce idea of fall line", "focus": "", "cues": "Forward facing approach to getting up.  Skis across fall line (if there is one), downhill ski on first if fell off. Reach up hill, hand on snow or on pole close to hip, push up and roll head to ski tips", "drills": ["on stomach, head up hill, in a V ski, walk hands back to get up on knees, then push hands to stand — Last resort is to take uphill ski off, stand, put ski back on"], "funds": [], "skills": ["Edging"]}, {"id": "step-5", "num": 5, "title": "Push Pull ski tips - stationary with both skis on", "objective": "Develop core tension awareness", "focus": "Balance, F1", "cues": "Move skis back and forth, with student tightening their stomach  abdominals/core, ankles dorsiflexed (pull fore foot up) to maintain shin cuff contact without breaking or rocking at waist. Repeat push pull, but tugging on a ski pole they hold across both hands", "drills": ["Whoowaa!  Shout out while tensioning abdominals.  Exhale, as if being punched in stomach, or 'Pull your belly button in' — Plank lift, skis off, student (youth) on back on the snow….lift them under shoulders to vertical without breaking at the waist.  Check in on approval to physically touch is not objectionable"], "funds": ["F1"], "skills": ["Edging", "Pressure"]}, {"id": "step-6", "num": 6, "title": "Walking on skis", "objective": "Mobility/movement on skis  - getting around on flats", "focus": "Balance on skis, blended movements, edging, foot to foot", "cues": "Goal is familiarization of movements, use of pole (basket behind feet to push), etc.", "drills": ["1) follow me 2) walk in circles 3) Figure 8s 4) shuffle, hop, shuffle, hops, 5) Simon says 6) traffic cop 7)  shuffle, run in place tips on snow — Mix it up activities to keep it from being tedious…"], "funds": [], "skills": ["Edging", "Pressure"]}, {"id": "step-7", "num": 7, "title": "Push and Glide - one ski", "objective": "Movement, balance and stance on one ski", "focus": "Stance, flex joints, cuff pressure, leaves a straight line track in snow.  F1", "cues": "gliding with one ski on (shin/cuff pressure) - teach with ski less foot in air BEHIND other foot.", "drills": ["1) How far or how long can one glide before setting other foot down 2) Baton (glove) relay races 3) red light green light — Games: stop and go, baton relay race.   Cover side step with one ski on. Herringbone as well."], "funds": ["F1"], "skills": ["Edging", "Pressure"]}, {"id": "step-8", "num": 8, "title": "Stationary Bullfighter (Paddle) turns", "objective": "Change direction on the flat", "focus": "Turning legs under body F4, foot to foot P F2, edging F3,", "cues": "Converging, diverging (put pole in snow as target) at ski tip…at ski tails", "drills": ["Try on some mild pitch…Train to ALWAYS have point of the 'V' directed downhill  2) make a snowflake/wagon wheel 3) do it facing away from ski pole target"], "funds": ["F2", "F3", "F4"], "skills": ["Edging", "Rotary"]}, {"id": "step-9", "num": 9, "title": "Side step", "objective": "Intro concept of fall line - to be able to move uphill/downhill", "focus": "Edging, foot to foot F2, F3", "cues": "Intro concept of fall line (direction a ball would roll) - to be able to move uphill/downhill without slipping", "drills": [], "funds": ["F2", "F3"], "skills": ["Edging"]}, {"id": "step-10", "num": 10, "title": "Herringbone", "objective": "Moving forward  with flat or slight uphill incline", "focus": "Edging, diagonal movements of feet, knees, & hip to engage & release edges.  Shin contact to boot cuff, independent leg F2, F3", "cues": "Walk like a penguin can be an 'imaginary' means to connect with kids", "drills": [], "funds": ["F2", "F3"], "skills": ["Edging", "Pressure"]}, {"id": "step-11", "num": 11, "title": "Skate on flat", "objective": "Moving forward  (with some small 'glide')", "focus": "Edging, balance, flexion/extension, independent leg action.  F1, F2, F3", "cues": "Skate with cuff pressure…and encourage leg extension vs waddling foot to foot", "drills": ["1) relay races 2) many skates to fewer skates to a target 3)  fewest skates to a target — Fewest skates promotes a balance of pushing and gliding;"], "funds": ["F1", "F2", "F3"], "skills": ["Edging", "Pressure"]}]}, {"id": "zone-2", "name": "Magic Carpet (Slight Grade)", "note": "Adjust angle of direction of travel diagonal to fall line if needed to adjust 'steepness'", "steps": [{"id": "step-12", "num": 12, "title": "Athletic Stance Intro and Straight run - step turn out", "objective": "Movement - gliding SKIING!  Woohoo!  This is also first review of 'athletic' stance", "focus": "Balance awareness/stance.  F1, then F2 and F3\nPromotes F 1, Shin to cuff pressure, flex and extend ankles, knees, hips, spine", "cues": "1) Show stance, hop, land hands in front/slightly flexed.  Shoulders ahead of hips. 2) Review 'core' tension 3) Assure cuff pressure 4) Side steps to left and right, facing forward, then 5) Static Demo the step turn out", "drills": ["1) straight run lifting tail of ski foot to foot  2) Straight run with small tail hops  3) small shuffles in straight run with cuff pressure — Note: start at angle to fall line if too steep…stepping 'up the hill' to finish"], "funds": ["F1", "F2", "F3"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-13", "num": 13, "title": "Gliding wedge to step turn out", "objective": "Introduce Wedge - Training wheels for skiing - Basic Stance Wedge stability", "focus": "Balance/ flex and extend ankles, knees, hips, spine\nShin to cuff pressure F1, F3\nF1 CoM along ski length                               Centering CoM F1\nF1, F4", "cues": "Introduce Stationary Wedge Stance  - not too large…knees over toes, slight bowl leg.  start across fall line, move to down fall line", "drills": ["1) exaggerate for and aft stance       2) ski tall, ski low — Exaggerate forward/aft stance stance variation to find what is 'just right'", "3) vary wedge from '1' (small) '2' (medium) '3\" (large) size on command — Wedge size variety, lays foundation for varying size later"], "funds": ["F1", "F3", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-14", "num": 14, "title": "Wedge changeups", "objective": "Movement - gliding, versatility of stance, some modest speed control/edging", "focus": "Straight to smeared tracks in snow.  Balance awareness/stance  and rotation of legs\nShin to cuff pressure, flex and extend ankles, knees, hips, spine  F4", "cues": "Stationary brush heels out…spreading the peanut butter.  Play with length and number of change-ups", "drills": [], "funds": ["F4"], "skills": ["Edging", "Pressure"]}, {"id": "step-15", "num": 15, "title": "Stationary steering movements", "objective": "Developing concept basis for turning", "focus": "Turning legs under body - rotation movements F4", "cues": "Stationary cues: Pick up ski, rotate in air; stick pole in snow, press ski tip while in air against pole;  and/or stationary steering without skis; and/or place one ski on binding of other ski to show pivoting", "drills": [], "funds": ["F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-16", "num": 16, "title": "Single tip chase with 'Button Press'", "objective": "One full turn", "focus": "F1 (CoM along ski) and F2 (directing pressure to outside ski), F4 (steer via tip chase)", "cues": "Coach shin to cuff pressure press left or right then link….'magic button' is front shin, smidge to inside.  Do from a #2 wedge….", "drills": [], "funds": ["F1", "F2", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-17", "num": 17, "title": "Tiny tip chases in straight run (cat chase dog…dog chase cat)", "objective": "Learning to pivot our feet using our legs and not our upper body", "focus": "Rotary: Turning legs under upper body \nShin to cuff pressure.  Using a flat ski…balance centered, track in snow mostly straight with wiggle smears F4", "cues": "Steering both feet with flat ski (finish last turn across fall-line in a final slow 'loong' wiggle).  Must be a #1 or #2 size wedge.    Traffic cop (directed wiggle turns)  Use 'Tip Chase' plus 'Button Press' as foundation to turning", "drills": [], "funds": ["F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-18", "num": 18, "title": "One Full C turn fan progression (skip over if objective achieved in steps above)", "objective": "One complete turn ….Direction change, speed control from more completed turn shape", "focus": "Direct balance to the outside ski in a turn (shoulders stay level with slope horizon, diagonal movements of feet, knees to engage edges. Shin to cuff pressure, flex and extend ankles, knees, hips, spine\nTurning legs under body\nfocus on inside leg...flatten ski (de-edge F3), steer inside leg F4\nF1 (if cuff pressure), F3 (one ski edges, other flattens) and F4 (steering)\npressure to outside ski F2\nTurn shape\nStance, shin to cuff, steer feet under body (shuffles recenter balance, minimize over edged/over size wedge tendency) F1", "cues": "In fall line if shallow…diagonal to fall line if steeper.  Isolate movements for a single turn.  If to right...drag left pole...press left shin cuff 'button', point tips to right.   Use modest #2 wedge size…", "drills": ["Inside knee turn — Goal: Movement variations — Nudge inside ski knee movement in turn direction  (bowlegged), keep more pressure on edged foot", "Flashlight turns — Imagine Flashlight on knees illuminating direction of turn…similar to above, more active of both legs", "Outside ski pole drag — Outside pole drag turns (draw line is snow with ski pole by tilting shoulders and lean lateral right to turn left, lean over left to turn right)", "Box turn — Goal: turn in a prescribed shape — Set poles into position to have skier ski around both (not slalom)…results in a larger turn.", "Tiny shuffles turns — Goal: Stance recentering, minimizes over size wedge. — shuffling helps to recenter skis under body, flattening skis and get off tails.  100 tiny shuffles in 'S' turn - regressing to 'few' small slow shuffles - to none, all while never losing shin to boot contact"], "funds": ["F1", "F2", "F3", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-19", "num": 19, "title": "Link turns - pole slalom", "objective": "Link turns to a stop", "focus": "Blend, F4 emphasis", "cues": "Slalom turns around poles in snow - shallow terrain", "drills": [], "funds": ["F4"], "skills": ["Rotary"]}, {"id": "step-20", "num": 20, "title": "Traverse", "objective": "Gliding across hill without drift down (edge control)", "focus": "Diagonal movements of feet, knees, & hip to engage & release edges; flex and extend ankles, knees, hips, spine; shins maintain contact with boot cuffs F3\nF3 and F2 skill development", "cues": "Traverse & step uphill/downhill.  Measure of success….two clean edged tracks…no smearing", "drills": ["Traverse, side step up and then down — Accomplish with goal of not slipping…."], "funds": ["F2", "F3"], "skills": ["Edging", "Pressure"]}, {"id": "step-21", "num": 21, "title": "Sideslip", "objective": "Controlled sideways movement down the hill", "focus": "Diagonal movements of feet, knees, & hip to engage & release edges; emphasis extend ankles, knees, hips, to release, flex to engage edges; shins maintain contact with boot cuffs F3, F2", "cues": "May need some additional pitch. Emphasize extension of uphill leg to flatten skis.  Facing (torso) somewhat 'down' the hill in direction of slip", "drills": [], "funds": ["F2", "F3"], "skills": ["Edging", "Pressure"]}, {"id": "step-22", "num": 22, "title": "Minimum requirements to ride chair", "objective": "can link wedge turns and make controlled turn to stop", "focus": "", "cues": "can link wedge turns and make controlled stop", "drills": [], "funds": [], "skills": ["Edging", "Rotary"]}, {"id": "step-23", "num": 23, "title": "Chairlift Procedures", "objective": "Ride Lifts", "focus": "", "cues": "Must be able to link a few turns and come to a stop, traverse, before using chair", "drills": [], "funds": [], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-24", "num": 24, "title": "1 Chairlift load and unload procedures 2 Skier Responsibility code 'rules of the road' 3) if separated from class what is 'the plan'", "objective": "", "focus": "", "cues": "Back to back, bottom to bottom', look to support pole to load, ski poles in one hand in front. Chair stop procedure, no swinging, jumping.  Cover Unload expectations: nose/lean forward, stand and push to unload…no rocking, shifting in seat, stay seated if you can't stand and touch snow…If it stops, stay put, no leaping off (ever), always wait (Left/Right/ wherever directed) at the top and wait for class", "drills": [], "funds": [], "skills": []}]}, {"id": "zone-3", "name": "Green Terrain", "note": "", "steps": [{"id": "step-25", "num": 25, "title": "Forward Sideslip", "objective": "Manage steeper terrain, without turning, to get to shallower pitch before turning", "focus": "Skills: flexion/extension and edging.  Emphasize extension of uphill leg, pressuring ball of uphill foot.  Diagonal engage & release edges via ankles, knees, hips (as always, shins to maintain cuff contact) F3, also F2, F1", "cues": "Emphasis facing torso in the direction of the slip (not direction skis are pointed).  Extend to flatten skis….", "drills": ["Aim for targets to slip towards across the hill…laser beam in belly button at target — Mix up how down, vs across hill are the targets… Safety reminder…\"Look up and Live\" before proceeding"], "funds": ["F1", "F2", "F3"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-26", "num": 26, "title": "Garland Traverse/Forward Sideslip", "objective": "manage more movement across the hill to a given destination with combination of slipping and tracking", "focus": "F3 (edge engage, edge release)  F2 (extension to help release, flex to help to engage edges).", "cues": "Vary number of slips over a given distance…lot's, just two, etc.  Mixing up develops skills, and builds judgement of how much or how little traverse vs sidslipping is required.", "drills": [], "funds": ["F2", "F3"], "skills": ["Edging", "Pressure"]}, {"id": "step-27", "num": 27, "title": "Traverse slip turn", "objective": "Blend from managing steeper terrain into tips steering into fall line", "focus": "Taking F2 and F3 above and adding F4 (steering) to work turn mechanics", "cues": "Builds on previous steps…emphasis proper body position (counter) for traverse, start some slip (can be done with downhill ski brush down), then 'tip steer' (e.g. point tips down the hill)…caution they lose cuff pressure, keep some 'button' press on uphill ski", "drills": ["Garland as secondary"], "funds": ["F2", "F3", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-28", "num": 28, "title": "Rounded wedge turns Development", "objective": "Skiing the mountain!  (Greens at least).  Develop the movements that will lead to parallel turns", "focus": "Development of all the skills, in a basic and blended manner. Refine and blend turns size and shapes; terrain exploration; narrower wedge; promoting movements to feed parallel turns\nBalance, Pressure, Steering, Edging\npressure to outside ski F2\nPressure; Balance F1, F2\nSteering F4\nTurn shape\nBalance on demand F4, F1\nTurn shape", "cues": "vary turn size short, med, long                                                                                      vary speed using turn shape                                                                                       vary speed using wedge width", "drills": ["Ski in a '1' or a '2' or a '3' or a 'none' wedge size…call out the size of wedge with the turn phase — Explore along with pitch changes", "1) Outside ski pole drag — Not that airplanes turn this way….but tipping to the outside", "2) Gorilla turns….or dribble and shoot — extension/flexion turns..Extend to start turn, flex to finish.  If dribble turn…imagine dribble basketball always on downhill side, 'shoot' to start the turn…", "3) Target ski….pole on back of wrists — Or in hand, but be sure shoulders stay pointed down the hill", "4) Ski in someones tracks — creates turn shape discipline", "5) Traffic cop… — stand downhill….point to the direction they should ski towards…'psyche' when you can   X poles to stop", "6)  Ski Pole slalom — With poles or plastic cups or other items…ski around a set course"], "funds": ["F1", "F2", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}]}, {"id": "zone-4", "name": "Slight Grade (Green)", "note": "", "steps": [{"id": "step-29", "num": 29, "title": "Skating", "objective": "Movement across flat terrain:  MORE GLIDE than on beginner flats", "focus": "Diagonal movements of feet, knees, & hip to engage & release edges; flex and extend ankles, knees, hips, spine; shins maintain contact with boot cuffs F2, F3", "cues": "Mix it up…short skates…long gliding skates.", "drills": ["Skating in long radius turns — On flatter pitch….drag outside pole to skate to keep from tipping in"], "funds": ["F2", "F3"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-30", "num": 30, "title": "Crabbing", "objective": "Funky exercise to get the ski edges to 'bite' more, 'flatten' more, using our feet independently", "focus": "Edging, diagonal movements of feet, knees, & hip to engage & release edges F3", "cues": "Clarify difference in movement from twist feet vs tipping feet", "drills": [], "funds": ["F3"], "skills": ["Edging"]}, {"id": "step-31", "num": 31, "title": "Crab/flex/steer", "objective": "Adds tighter turn shape to the crab", "focus": "Edge, then 'pressure' focus to compliment turning (adds more outside ski pressure with centering/fwd pressure) F3/F1/F4", "cues": "1) Crab 2) increase ski/cuff pressure on outside ski via'press the button'\n3) then focus on 'steer' (race cars/tip chase)(point toes...under stable uppr body)", "drills": [], "funds": ["F1", "F3", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}]}, {"id": "zone-5", "name": "Transitional → Easy Blue", "note": "", "steps": [{"id": "step-32", "num": 32, "title": "1000 steps", "objective": "On green terrain, helps our stance and balance", "focus": "Edging, develops balance, independent leg action F2, F1\nPuts more edging focus, and moves them more 'forward' vs 'up' with extension", "cues": "Lift tail of ski with each stepto aid in F1", "drills": ["100 skate turns — not really that many, but multiple skates thru a large radius arc on green terrain"], "funds": ["F1", "F2"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-33", "num": 33, "title": "Falling Leaf, finishing with foreward rock into fall line/ turn", "objective": "For/aft Balance effect on our skis, leading to how useful a forward movement is for starting a turn.", "focus": "Multiple skills being developed, but largely fore/aft pressure, leading to slight diagonal move/flattening edges F1", "cues": "Rocking horse turns, linked turns using fwd rocking into each turn initiation, rocking after passing thru fall line", "drills": [], "funds": ["F1"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-34", "num": 34, "title": "Wedge turn to short traverse", "objective": "Direction change & getting our skis parallel (some of the time)", "focus": "Rotary, Edging, sneaking in matching of inside leg steering F4, F3\nPressure, Balance, Edging, Rotary", "cues": "Do neutral stance, then combine with the rocking (for/aft) movements of above step", "drills": ["Turn shuffle turn…'itchy feet' — Goal: recenters stance — shuffling helps to recenter skis under body, flattening skis and get off heals/tails.  Emphasis shuflle with cuff pressure (don't lose shin/cuff pressure)", "360s — Goal: to spin on flats — good general balance drill, recenters them…get's them off tails (common issue)"], "funds": ["F3", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-35", "num": 35, "title": "Wedge turn to forward sideslip - Link", "objective": "Starting to make part of turn parallel.  Finishing with skis parallel AND skidding (wedge christy elements)", "focus": "Rotary (torso in direction of slip, not across hill), Edging (edge release) F3, F4", "cues": "Try to start slipping sooner and sooner 'before' turn is finished…torso faces direction of slip", "drills": [], "funds": ["F3", "F4"], "skills": ["Edging", "Rotary"]}, {"id": "step-36", "num": 36, "title": "Hockey Stop", "objective": "Alternative manner to stop.", "focus": "Rotary (emphasis upper/lower body separation), Edging, important to develop for parallel skiing.  F4, F5, F3", "cues": "Spray the snow down the hill contest.  Quick left and right hockey stops.  How many hockey stops in a given distance….", "drills": [], "funds": ["F3", "F4", "F5"], "skills": ["Edging", "Rotary"]}]}, {"id": "zone-6", "name": "Easy Blue Terrain", "note": "", "steps": [{"id": "step-37", "num": 37, "title": "Rounded turns - wedge with parallel matching (Wedge Christy)", "objective": "Terrain exploration; less/narrower wedge; transitioning to parallel turns", "focus": "F2 Direct balance to the outside ski in a turn  F3 diagonal movements to engage & release edges F4 Turning legs under body \nF1 Shin to cuff pressure, flex and extend ankles, knees, hips, spine\nPromotes F2 (foot to foot), and steering (F4)\nDevelop more steering of inside ski (F4)", "cues": "vary turn size short, med, long.    Use speed to help wedge narrowing. Less wedge on flats, more on steeps. Vary turns into a skid.", "drills": ["Turn to traverse, side step up the hill, then down, then turn… repeat — Stepping down then turn promotes weight to the new outside ski, moving Cof Mass down the hill.", "3 2 1 none… — Goal: Narrowing wedge progression — 3' is a wide wedge, '2' is medium, '1' is small, none is none.  Start a turn with a 3, finish with a 2.  Start a turn with a 2 finish with a 1, progressiing to start with a 1, finish with a none…."], "funds": ["F1", "F2", "F3", "F4"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-38", "num": 38, "title": "Pole Touch & Timing", "objective": "What to do with these sticks we are holding.", "focus": "Timing and skill blending - DDIRT(Direction /Duration, Intensity, Rate, Timing) of all skills", "cues": "Swing and count rhythm.. 1 2 3.  Also focus on 'direction' of swing, where the 'plant' should be…(where the CoMass is going).  Rule of thumb, the 1:30 to 3 o'clock quadrant", "drills": ["1) Touch on the line….instr draws a line in snow, students ski like a dollar sign, and touch the line with pole — Alternative focus is swing poles perpendicular to 'the wall' (imaginary line thru ski tips, assuming shin/cuff pressure of both skis).", "2) Mimic the leader -sync behind instructor"], "funds": [], "skills": ["Edging", "Pressure"]}, {"id": "step-39", "num": 39, "title": "Inside ski tail taps to lift", "objective": "Pressure to the outside ski, some promotion of parallel", "focus": "F2 primary. Some F1 (as it's the tail in the air, tip can stay down),  Adding inside knee pointing (bowleg) of inside ski creates F3", "cues": "Start thumper for baby steps, then slow that down.  Addition of inside knee focus creates more edging (beware that it's bowlegged, not knocked knee).  This is a good mileage drill.  Start green, move up.", "drills": ["Thumpers on inside ski, advancing to hold inside ski tail in air thru-out turn, using inside knee pointing"], "funds": ["F1", "F2", "F3"], "skills": ["Edging", "Rotary", "Pressure"]}, {"id": "step-40", "num": 40, "title": "Kick step", "objective": "Reverse direction when stationary on steeper pitch", "focus": "Tactical movement to 'escape'  situations", "cues": "Can be introduced much earlier….strong tactical movement, particularly moving up to steeper (blue) terrain", "drills": [], "funds": [], "skills": []}]}, {"id": "zone-7", "name": "Green Terrain (Parallel)", "note": "", "steps": [{"id": "step-41", "num": 41, "title": "Open parallel", "objective": "TO SKI PARALLEL (at last!)", "focus": "Edge release pressure/tip focus approach\nFlatter ski, more smear/steer approach (F4)", "cues": "Waltz turns & other rhythm turns … ample pressure to outside ski and some speed helps", "drills": ["FWD Sideslip - torso/facing diagonal downhill while releasing edges     2) Add steering (simultaneous tip chase) into fall line after extending to release edges (several times in one direction, then switch direction)    3) As above, but steer fully across fall line 4) Linked hockey slip to turns — Goal: Timing and rounded turn shape.  Both legs more active steering.  Easier if terrain is tad steeper. — This progression works on slightly steeper terrain where more steering is required to get thru the fall line under control.   Release edges with an extension of uphill leg to flatten skis (also promotes moving center of mass across the skis - down the hill)"], "funds": ["F4"], "skills": ["Edging", "Rotary", "Pressure"]}]}, {"id": "zone-8", "name": "Slight Grade (Parallel)", "note": "", "steps": [{"id": "step-42", "num": 42, "title": "Open parallel", "objective": "Timing and rounded turn shape.  More ski design approach, better if terrain is gentle.", "focus": "More Edge/lateral pressure focused approach to a parallel turn.", "cues": "Terrain pitch is important…must be very shallow to develop confidence in the resulting turn forces…which will be low if there is not sufficient cuff pressure.  Also, can be done with dragging both pole baskets for upper body stabilization (e.g. counter whole body rotation).", "drills": ["On flat grade, lightly flexed into cuffs, lift one ski tail up (tip stays on snow) while in straight run - hold for 5+ count 2) Repeat, then add tipping of the raised foot - lift big toe up, little toe down  - knee out (bowlegged), keeping skis in parallel relationship 3) repeat both sides, emphasis upper body maintaining orientation downhill 4) repeat, but lowering inside ski tail so only 'grazing' snow."], "funds": [], "skills": ["Edging", "Rotary", "Pressure"]}]}];
+const STORAGE_KEY = 'happy_path_alpine_done_v1';
+const THEME_KEY = 'happy_path_alpine_theme_v1';
+
+let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+let activeFilter = { type: 'all', value: 'all' };
+let resetArmed = false;
+
+const totalSteps = ZONES.reduce((acc, z) => acc + z.steps.length, 0);
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').textContent = theme === 'light' ? '🌙 Dark' : '☀ Light';
+  document.getElementById('theme-color-meta').setAttribute('content', theme === 'light' ? '#f8fafc' : '#0f172a');
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+applyTheme(savedTheme);
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+});
+
+document.getElementById('resetBtn').addEventListener('click', (e) => {
+  if (!resetArmed) {
+    resetArmed = true;
+    e.target.textContent = 'Confirm?';
+    setTimeout(() => {
+      resetArmed = false;
+      e.target.textContent = 'Reset';
+    }, 3000);
+    return;
+  }
+  doneSet.clear();
+  localStorage.setItem(STORAGE_KEY, '[]');
+  resetArmed = false;
+  e.target.textContent = 'Reset';
+  updateProgress();
+  render();
+});
+
+function updateProgress() {
+  const pct = totalSteps ? (doneSet.size / totalSteps) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = doneSet.size + '/' + totalSteps;
+}
+
+function setFilter(type, value) {
+  if (activeFilter.type === type && activeFilter.value === value && type !== 'all') {
+    activeFilter = { type: 'all', value: 'all' };
+  } else {
+    activeFilter = { type, value };
+  }
+  document.querySelectorAll('[data-filter-type]').forEach(el => {
+    const match = el.dataset.filterType === activeFilter.type && el.dataset.filter === activeFilter.value;
+    el.classList.toggle('active', match);
+  });
+  render();
+}
+
+document.querySelectorAll('[data-filter-type]').forEach(el => {
+  el.addEventListener('click', () => setFilter(el.dataset.filterType, el.dataset.filter));
+});
+
+function escapeHtml(str) {
+  return (str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function render() {
+  const container = document.getElementById('sequenceContainer');
+  const jumps = document.getElementById('zoneJumps');
+  container.innerHTML = '';
+  jumps.innerHTML = '';
+  let shown = 0;
+
+  ZONES.forEach(zone => {
+    const filtered = zone.steps.filter(s => {
+      if (activeFilter.type === 'all') return true;
+      if (activeFilter.type === 'fund') return s.funds.includes(activeFilter.value);
+      if (activeFilter.type === 'skill') return s.skills.includes(activeFilter.value);
+      return true;
+    });
+    if (!filtered.length) return;
+    shown += filtered.length;
+
+    const pill = document.createElement('a');
+    pill.className = 'zone-pill';
+    pill.href = '#' + zone.id;
+    pill.textContent = zone.name + ' (' + filtered.length + ')';
+    jumps.appendChild(pill);
+
+    const zEl = document.createElement('div');
+    zEl.className = 'zone-group';
+    zEl.id = zone.id;
+    zEl.innerHTML = `
+      <div class="zone-header">
+        <span class="zone-name">${escapeHtml(zone.name)}</span>
+        <span class="sub-meta">${filtered.length} step${filtered.length === 1 ? '' : 's'}</span>
+      </div>
+      ${zone.note ? `<div class="zone-note">${escapeHtml(zone.note)}</div>` : ''}
+    `;
+
+    filtered.forEach(s => {
+      const isDone = doneSet.has(s.id);
+      const card = document.createElement('div');
+      card.className = 'step-card' + (isDone ? ' done' : '');
+
+      const tagsHtml = [
+        ...s.funds.map(f => `<span class="mini-tag fund">${f}</span>`),
+        ...s.skills.map(sk => `<span class="mini-tag">${sk}</span>`)
+      ].join('');
+
+      let detailsHtml = '';
+      if (s.focus) {
+        detailsHtml += `<div class="detail-block"><div class="detail-label">Skill / Movement Focus</div><div>${escapeHtml(s.focus).replace(/\n/g, '<br>')}</div></div>`;
+      }
+      if (s.cues) {
+        detailsHtml += `<div class="detail-block"><div class="detail-label">Coaching Cues</div><div>${escapeHtml(s.cues).replace(/\n/g, '<br>')}</div></div>`;
+      }
+      if (s.drills.length) {
+        detailsHtml += `<div class="detail-block"><div class="detail-label">Secondary Drills</div><ul class="detail-list">${s.drills.map(d => `<li>${escapeHtml(d).replace(/\n/g, '<br>')}</li>`).join('')}</ul></div>`;
+      }
+      if (!detailsHtml) {
+        detailsHtml = `<div class="detail-block"><div class="sub-meta">No additional notes recorded.</div></div>`;
+      }
+
+      card.innerHTML = `
+        <div class="step-main">
+          <button class="check-btn" type="button" aria-label="Mark done">${isDone ? '✓' : ''}</button>
+          <div class="step-info">
+            <div class="step-title"><span class="step-num">${s.num}.</span>${escapeHtml(s.title)}</div>
+            ${s.objective ? `<div class="step-obj">${escapeHtml(s.objective)}</div>` : ''}
+            ${tagsHtml ? `<div class="tag-row">${tagsHtml}</div>` : ''}
+          </div>
+          <div class="chev">▼</div>
+        </div>
+        <div class="step-details">${detailsHtml}</div>
+      `;
+
+      const checkBtn = card.querySelector('.check-btn');
+      checkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (doneSet.has(s.id)) doneSet.delete(s.id);
+        else doneSet.add(s.id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+        card.classList.toggle('done');
+        checkBtn.textContent = doneSet.has(s.id) ? '✓' : '';
+        updateProgress();
+      });
+
+      card.querySelector('.step-main').addEventListener('click', () => {
+        card.classList.toggle('open');
+      });
+
+      zEl.appendChild(card);
+    });
+
+    container.appendChild(zEl);
+  });
+
+  document.getElementById('visibleCount').textContent = shown + ' step' + (shown === 1 ? '' : 's');
+  if (!shown) {
+    container.innerHTML = '<div class="empty-state">No steps match this filter. Tap <strong>All</strong> to reset.</div>';
+  }
+}
+
+updateProgress();
+render();
+</script>
+</body>
+</html>
