@@ -687,6 +687,33 @@ function render() {
   }
 }
 
+// Highlight active top nav pill on click and scroll
+const navPills = document.querySelectorAll('.nav-pill');
+const sections = ['skills', 'fundamentals', 'happypath']
+  .map(id => document.getElementById(id))
+  .filter(Boolean);
+
+function setActiveNav(id) {
+  navPills.forEach(pill => {
+    pill.classList.toggle('active', pill.getAttribute('href') === '#' + id);
+  });
+}
+
+navPills.forEach(pill => {
+  pill.addEventListener('click', () => {
+    setActiveNav(pill.getAttribute('href').slice(1));
+  });
+});
+
+window.addEventListener('scroll', () => {
+  const scrollPos = window.scrollY + 120;
+  let current = sections[0]?.id;
+  for (const sec of sections) {
+    if (sec.offsetTop <= scrollPos) current = sec.id;
+  }
+  if (current) setActiveNav(current);
+}, { passive: true });
+
 updateProgress();
 render();
 </script>
